@@ -287,6 +287,19 @@ tr.grupa th { font: 500 .8rem var(--mono); text-transform: uppercase; letter-spa
 td.opcja { font-style: italic; }
 .dalej-lista { margin-top: 1.6rem; max-width: 52rem; }
 .h-kolejny { margin-top: 2.6rem; }
+.klasy { margin: 1.6rem 0 .8rem; }
+.klasy h3 { font-family: var(--mono); font-size: 1.05rem; }
+.katalogi { margin-top: 1.4rem; }
+.katalog { border: 1.5px solid var(--tusz); border-radius: var(--promien); background: var(--karta); margin-bottom: .8rem; }
+.katalog summary { cursor: pointer; list-style: none; padding: 1rem 1.2rem; font-weight: 700; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 44px; }
+.katalog summary::-webkit-details-marker { display: none; }
+.katalog summary::after { content: "+"; font: 500 1.4rem var(--mono); color: var(--pieczatka); }
+.katalog[open] summary::after { content: "−"; }
+.katalog .liczba { margin-left: auto; font: 500 .85rem var(--mono); color: var(--szary); }
+.katalog summary:focus-visible { outline: 3px solid var(--pieczatka); outline-offset: 3px; }
+.katalog .tabela-wrap { border: 0; border-top: 1px dashed var(--linia); border-radius: 0; }
+.katalog td.cena { white-space: nowrap; font-weight: 600; }
+.katalog td.cena small { font-weight: 400; color: var(--szary); }
 
 /* formularz */
 .formularz p { margin-bottom: 1rem; }
