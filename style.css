@@ -231,7 +231,7 @@ th, td { text-align: left; vertical-align: top; padding: .9rem 1.2rem; border-bo
 thead th { font: 500 .8rem var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--pieczatka); }
 tbody th { width: 30%; }
 tbody tr:last-child > * { border-bottom: 0; }
-.tabela-poziomy table { min-width: 58rem; }
+.tabela-poziomy table { min-width: 44rem; }
 .tabela-poziomy thead th { white-space: nowrap; }
 .tabela-poziomy td { font-size: .95rem; }
 .tabela-poziomy th, .tabela-poziomy td { padding: .7rem .9rem; }

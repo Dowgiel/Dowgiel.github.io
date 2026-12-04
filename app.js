@@ -7,10 +7,6 @@
   if (!suwak || !wynik) return;
 
   var PROGI = [
-    { od: 3000, tytul: 'Pojedynczy element',
-      lista: ['film z lektorem i napisami albo gra edukacyjna albo nagrania lektora', 'albo mikrolekcja z gotowego, krótkiego materiału', 'gotowe do wstawienia w Twój kurs'] },
-    { od: 5000, tytul: 'Prosty kurs z Twoich materiałów',
-      lista: ['ekrany z interakcjami i quiz z informacją zwrotną', 'na platformę e-learningową albo na Twoją stronę', 'raport z automatycznego testu dostępności'] },
     { od: 10000, tytul: 'Kurs z lektorem i grą',
       lista: ['lektor, grafiki, gra edukacyjna', 'sprawdzony na platformie', 'raport z automatycznego testu dostępności i pakiet do odbioru'] },
     { od: 20000, tytul: 'Kurs z wideo',
