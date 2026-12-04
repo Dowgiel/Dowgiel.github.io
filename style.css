@@ -48,6 +48,7 @@ p { margin: 0 0 1em; }
 .wizualnie-ukryte { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .pomin { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--zakreslacz); color: var(--tusz); padding: .7rem 1rem; font-weight: 700; }
 .pomin:focus { top: 1rem; }
+.pomin:hover { color: var(--tusz); }
 
 /* ——— pasek dyżuru ——— */
 .pasek { background: var(--tusz); color: var(--papier); font-size: .92rem; }
