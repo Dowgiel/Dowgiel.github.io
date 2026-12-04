@@ -355,3 +355,17 @@ td.opcja { font-style: italic; }
   .marka { flex: 1 1 0; min-width: 0; }
   .pasek .tekst-dlugi { display: none; }
 }
+
+/* Kalkulator wyboru (04.12 wieczór) */
+.tryby-1 { grid-template-columns: 1fr; }
+.tryby-4 { grid-template-columns: repeat(4, 1fr); }
+.tryby-5 { grid-template-columns: repeat(5, 1fr); }
+.tryby-1 .tryb span { text-align: left; padding: .7rem .9rem; }
+.podpowiedz { font-size: .9rem; color: var(--szary); margin: -.3rem 0 .6rem; }
+@media (min-width: 900px) { #konfigurator .wynik { position: sticky; top: 1rem; align-self: start; } }
+.wynik-pozycje { list-style: none; padding: 0 !important; margin: 1rem 0; }
+.wynik-pozycje li { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px dashed #3a4a6e; }
+.wynik-pozycje .kw { font-family: var(--mono); white-space: nowrap; color: #DDE1EA; }
+.wynik-zastrz { font-size: .9rem; color: #C9CFDD; }
+.pojecia dt { font-weight: 700; margin-top: 1rem; }
+.pojecia dd { margin: .2rem 0 0; }

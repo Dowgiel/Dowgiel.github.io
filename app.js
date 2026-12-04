@@ -1,96 +1,98 @@
-// Kalkulator "od budżetu". Liczby z 00_decyzje/CENNIK-SZCZEGOLOWY.md.
-// Cena zależy od zakresu, nie od długości kursu. Tryb 96 h / 24 h = mniejszy zakres za tę samą kwotę.
+// Kalkulator "zaznacz, co chcesz" (od 04.12 wieczór). Liczby z 00_decyzje/CENNIK-SZCZEGOLOWY.md, sekcja "Kalkulator wyboru".
+// Każdy element ma widełki [od, do]. Wynik = suma widełek, zaokrąglona do 500 zł. Wynik nie jest ofertą.
 (function () {
-  var suwak = document.getElementById('kwota');
-  var wartosc = document.getElementById('kwota-wartosc');
+  var form = document.getElementById('konfigurator');
   var wynik = document.getElementById('wynik');
-  if (!suwak || !wynik) return;
+  if (!form || !wynik) return;
 
-  var OPRACOWANIE = 4000, RABAT_EDU = 0.85;
-  var POZIOMY = [
-    { od: 0, tytul: 'Kurs w podstawowej formie', termin: 'ok. 2 tygodni',
-      lista: ['ekrany z interakcjami i quiz z informacją zwrotną', 'lektor do całego kursu', 'grafiki przygotowane do kursu', '1 format, 1 runda poprawek'],
-      dodatki: [] },
-    { od: 10000, tytul: 'Kurs z lektorem i grą', termin: 'ok. 2 tygodni',
-      lista: ['ekrany z interakcjami i quiz z informacją zwrotną', 'lektor do całego kursu, grafiki przygotowane do kursu', 'jedna gra edukacyjna', '1 format, 1 runda poprawek'],
-      dodatki: [['druga gra', 1500], ['scenariusz decyzyjny', 1500], ['film z lektorem i napisami, ok. 3 minut', 1200], ['wdrożenie w Twoim Moodle', 1500], ['trzecia gra', 1500], ['dodatkowy format', 500]] },
-    { od: 20000, tytul: 'Kurs z wideo', termin: '3–4 tygodnie',
-      lista: ['treść z Twoich materiałów albo opracowana przez nas od zera', 'do 3 gier i scenariusze decyzyjne', 'filmy z lektorem i napisami, do 3 minut', '2 formaty, 2 rundy poprawek'],
-      dodatki: [['wdrożenie w Twoim Moodle', 1500], ['kolejne 3 minuty filmu', 1200], ['czwarta gra', 1500], ['audyt ekspercki dostępności', 4000], ['piąta gra', 1500], ['kolejne 3 minuty filmu', 1200]] },
-    { od: 35000, tytul: 'Kurs premium', termin: '4–6 tygodni',
-      lista: ['do 5 rozbudowanych gier, filmy do 6 minut', 'jedna wersja językowa w cenie', 'wdrożenie w Twoim Moodle', '2 rundy poprawek i mała poprawka końcowa'],
-      dodatki: [['audyt ekspercki dostępności', 4000], ['opieka nad kursem przez rok', 4800], ['kolejne 3 minuty filmu', 1200], ['druga wersja językowa', 8000]] },
-    { od: 55000, tytul: 'Projekt kompleksowy', termin: 'według harmonogramu',
-      lista: ['seria kursów albo przejęcie projektu po innym wykonawcy (budujemy od nowa)', 'Moodle od zera albo dopasowany do firmy', 'liczba gier i filmów według projektu', 'harmonogram i płatność w transzach'],
-      dodatki: [] }
-  ];
-  var TRYBY = {
-    spokojnie: { nazwa: 'tryb spokojny', mnoznik: 1 },
-    '96': { nazwa: 'tryb pilny: 96 godzin', mnoznik: 0.7 },
-    '24': { nazwa: 'ekspres: 24 godziny', mnoznik: 0.4 }
+  var PODSTAWA = { malo: [10000, 12000], srednio: [14000, 17000], duzo: [20000, 26000], niewiem: [10000, 20000] };
+  var SKALA = { malo: 1, srednio: 1.5, duzo: 2, niewiem: 1.5 };          // opracowanie treści rośnie z ilością
+  var MATERIAL = { gotowe: [0, 0], szkic: [1000, 3000], temat: [4000, 6000] };
+  var GRA = [1500, 2000], MINUTA = [400, 500], JEZYK = [0.4, 0.4], RABAT_EDU = 0.85;
+  var EXTRA = {
+    scenariusz: ['scenariusz decyzyjny', [1500, 3000]],
+    test: ['test końcowy z zaliczeniem', [800, 1500]],
+    certyfikat: ['zaświadczenie o ukończeniu', [300, 600]],
+    pdf: ['materiały do pobrania', [500, 1000]]
+  };
+  var WDROZENIE = [1500, 2000];
+  var NAZWY = {
+    material: { gotowe: 'gotowe materiały', szkic: 'notatki albo szkic', temat: 'tylko temat' },
+    ilosc: { malo: 'mało treści', srednio: 'średnio treści', duzo: 'dużo treści', niewiem: 'ilość treści: nie wiem' },
+    platforma: { sam: 'wgram kurs sam', wdrozenie: 'wdrożenie w moim Moodle', brak: 'nie mam platformy', niewiem: 'platforma: nie wiem' },
+    tryb: { spokojnie: 'termin spokojny', '96': 'termin 96 godzin', '24': 'termin 24 godziny' },
+    klient: { firma: 'firma', edukacja: 'edukacja / NGO' },
+    jezyk: { '1': 'po polsku', '2': 'polski + 1 język', '3': 'więcej języków' }
   };
 
   function zl(n) { return n.toLocaleString('pl-PL', { useGrouping: 'always' }) + ' zł'; }
-  function wybrane(nazwa, dom) { return (document.querySelector('input[name="' + nazwa + '"]:checked') || {}).value || dom; }
-  function poziomDla(k) { var p = POZIOMY[0]; for (var i = 0; i < POZIOMY.length; i++) if (k >= POZIOMY[i].od) p = POZIOMY[i]; return p; }
-  function zaokr(n) { return Math.round(n / 500) * 500; }
+  function wyb(n) { return (form.querySelector('input[name="' + n + '"]:checked') || {}).value; }
+  function liczba(n) { return n.toLocaleString('pl-PL', { useGrouping: 'always' }); }
+  function widelki(a) { return a[0] === a[1] ? zl(a[0]) : liczba(a[0]) + '–' + zl(a[1]); }
+  function dodaj(s, a, k) { k = k || 1; s[0] += a[0] * k; s[1] += a[1] * k; }
+  function li(x) { return '<li>' + x + '</li>'; }
 
   function licz() {
-    var kwota = parseInt(suwak.value, 10);
-    wartosc.textContent = zl(kwota);
-    suwak.setAttribute('aria-valuetext', zl(kwota));
-    var trybKey = wybrane('tryb', 'spokojnie'), material = wybrane('material', 'materialy'), klient = wybrane('klient', 'firma');
-    var uwagi = [];
-    if (material === 'temat' && trybKey === '24') { trybKey = '96'; uwagi.push('W 24 godziny potrzebujemy choć szkicu materiałów. Z samego tematu zrobimy kurs w 96 godzin, wynik poniżej.'); }
-    var tryb = TRYBY[trybKey];
+    var material = wyb('material'), ilosc = wyb('ilosc'), gry = +wyb('gry'), film = +wyb('film'),
+      jezyk = wyb('jezyk'), platforma = wyb('platforma'), tryb = wyb('tryb'), klient = wyb('klient');
+    var extra = [].map.call(form.querySelectorAll('input[name="extra"]:checked'), function (e) { return e.value; });
+    var suma = [0, 0], pozycje = [], osobno = [], uwagi = [];
 
-    // 1. Rabat: ten sam budżet = większy zakres.
-    var wart = klient === 'edukacja' ? zaokr(kwota / RABAT_EDU) : kwota;
-    if (klient === 'edukacja') uwagi.push('Z rabatem 15% Twój budżet odpowiada zakresowi za ' + zl(wart) + '.');
-
-    // 2. Tylko temat: poniżej 20 tys. opracowanie treści zjada część budżetu.
-    if (material === 'temat') {
-      if (wart < 20000) { wart -= OPRACOWANIE; uwagi.push('Opracowanie treści od zera (od ' + zl(OPRACOWANIE) + ') mieści się w tym budżecie.'); }
-      else uwagi.push('Opracowanie treści od zera jest w cenie tego poziomu.');
+    dodaj(suma, PODSTAWA[ilosc]);
+    pozycje.push(['Kurs: ekrany z ćwiczeniami, quiz, lektor, ilustracje (' + NAZWY.ilosc[ilosc] + ')', PODSTAWA[ilosc]]);
+    if (material !== 'gotowe') {
+      var m = [Math.round(MATERIAL[material][0] * SKALA[ilosc]), Math.round(MATERIAL[material][1] * SKALA[ilosc])];
+      dodaj(suma, m);
+      pozycje.push([material === 'temat' ? 'Opracowanie treści od zera' : 'Uporządkowanie i uzupełnienie materiałów', m]);
     }
-
-    // 3. Tryb: mniejszy zakres za tę samą kwotę.
-    var zakres = wart * tryb.mnoznik, czesciowo = false;
-    if (trybKey === '96' && zakres > 20000) { czesciowo = true; zakres = wart; uwagi.push('W 96 godzin oddamy pierwszą część kursu, resztę według harmonogramu.'); }
-    if (trybKey === '24' && zakres > 10000) { zakres = 10000; uwagi.push('W 24 godziny oddamy pierwszy kurs albo moduł. Resztę budżetu przeznaczymy na rozbudowę według harmonogramu.'); }
-
-    var p = poziomDla(zakres);
-    var lista = p.lista.slice();
-    if (trybKey === '24' && p.od === 0) lista = ['ekrany z interakcjami i quiz z informacją zwrotną', 'grafiki z Twoich materiałów', 'lektor, jeśli zaakceptujesz tekst w ciągu 2 godzin', '1 format, 1 runda poprawek'];
-
-    // 4. Reszta budżetu ponad próg poziomu idzie w dodatki (tylko tryb spokojny).
-    var dodane = [];
-    if (trybKey === 'spokojnie') {
-      var reszta = zakres - p.od;
-      p.dodatki.forEach(function (d) { if (reszta >= d[1]) { dodane.push(d[0]); reszta -= d[1]; } });
+    if (gry) { var g = [GRA[0] * gry, GRA[1] * gry]; dodaj(suma, g); pozycje.push(['Gry edukacyjne: ' + gry, g]); }
+    if (film) { var f = [MINUTA[0] * film, MINUTA[1] * film]; dodaj(suma, f); pozycje.push(['Film z lektorem i napisami: ' + film + ' min', f]); }
+    extra.forEach(function (e) { dodaj(suma, EXTRA[e][1]); pozycje.push([EXTRA[e][0].charAt(0).toUpperCase() + EXTRA[e][0].slice(1), EXTRA[e][1]]); });
+    if (jezyk === '2') {
+      var j = [Math.round(suma[0] * JEZYK[0]), Math.round(suma[1] * JEZYK[1])];
+      dodaj(suma, j); pozycje.push(['Druga wersja językowa', j]);
     }
+    if (jezyk === '3') osobno.push('kolejne wersje językowe');
+    if (platforma === 'wdrozenie') { dodaj(suma, WDROZENIE); pozycje.push(['Wgranie i ustawienie w Twoim Moodle', WDROZENIE]); }
+    if (platforma === 'brak') osobno.push('przygotowanie platformy Moodle');
+    if (platforma === 'niewiem') uwagi.push('Platformę dobierzemy w wycenie. Jeśli jej nie masz, przygotowanie Moodle wycenimy osobno.');
+    if (ilosc === 'niewiem') uwagi.push('Nie znamy ilości treści, więc widełki są szersze. Zawęzimy je, kiedy zobaczymy materiały.');
+    if (ilosc === 'duzo') uwagi.push('Przy dużej ilości treści cenę podamy dokładnie po obejrzeniu materiałów.');
 
-    var termin = trybKey === '96' ? (czesciowo ? 'pierwsza część w 4 dni robocze' : '4 dni robocze')
-      : trybKey === '24' ? '24 godziny w zarezerwowanym terminie' : p.termin;
-    var platnosc = trybKey === '24' ? '100% z góry'
-      : kwota >= 35000 ? 'w transzach według harmonogramu'
-      : klient === 'edukacja' ? 'instytucje publiczne: faktura po odbiorze; pozostali: zaliczka 50%' : 'zaliczka 50%, reszta po odbiorze';
+    if (klient === 'edukacja') { suma = [suma[0] * RABAT_EDU, suma[1] * RABAT_EDU]; uwagi.push('Cena uwzględnia rabat 15% dla edukacji i organizacji pozarządowych.'); }
+    var od = Math.max(10000, Math.floor(suma[0] / 500) * 500), dok = Math.max(od, Math.ceil(suma[1] / 500) * 500);
 
-    var html = '<h3>' + p.tytul + '</h3>' +
-      '<p class="meta">budżet ' + zl(kwota) + ' · ' + tryb.nazwa + '</p>' +
-      '<ul>' + lista.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
-      (dodane.length ? '<p><strong>Z reszty budżetu:</strong> ' + dodane.join(', ') + '.</p>' : '') +
-      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd><dt>Płatność</dt><dd>' + platnosc + '</dd><dt>Zawsze w cenie</dt><dd>test w Moodle, raport dostępności, gwarancja 12 miesięcy</dd></dl>' +
-      (uwagi.length ? '<ul class="wynik-uwagi">' + uwagi.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
-      '<a class="btn btn-glowny" href="mailto:maciek@pfim.pl?subject=' +
-      encodeURIComponent('Pogotowie e-learningowe: budżet ' + zl(kwota) + ', ' + tryb.nazwa) +
-      '&body=' + encodeURIComponent('Budżet netto: ' + zl(kwota) + '\nTermin: ' + tryb.nazwa + '\nMateriały: ' + (material === 'temat' ? 'tylko temat' : 'mam materiały') + '\nZamawia: ' + (klient === 'edukacja' ? 'edukacja / NGO' : 'firma') + '\nTemat kursu: ') +
-      '">Zapytaj o ten zakres</a>';
-    wynik.innerHTML = html;
+    // Termin nie zmienia ceny: w krótszym czasie robimy mniej, resztę później.
+    var termin;
+    if (tryb === 'spokojnie') termin = dok <= 15000 ? 'ok. 2 tygodni' : dok <= 30000 ? '3–4 tygodnie' : dok <= 50000 ? '4–6 tygodni' : 'według harmonogramu';
+    else if (tryb === '96') {
+      termin = '4 dni robocze od startu';
+      if (dok > 20000 || film >= 6 || gry >= 3) uwagi.push('W 96 godzin oddamy najważniejszą część kursu. Resztę dokończymy w zwykłym terminie.');
+    } else {
+      termin = '24 godziny w zarezerwowanym terminie';
+      if (material === 'temat') uwagi.push('Z samego tematu nie zdążymy w 24 godziny. Najkrótszy możliwy termin to 96 godzin.');
+      else uwagi.push('W 24 godziny zrobimy wersję podstawową: ekrany, quiz i lektor. Gry, filmy i dodatki dokończymy później.');
+    }
+    var platnosc = tryb === '24' ? '100% z góry' : dok >= 35000 ? 'w częściach, według harmonogramu' : klient === 'edukacja' ? 'instytucje publiczne: faktura po odbiorze; pozostali: zaliczka 50%' : 'zaliczka 50%, reszta po odbiorze';
+    if (dok > 60000) uwagi.push('To duży projekt. Przygotujemy dla niego harmonogram i indywidualną wycenę.');
+
+    var cena = 'Orientacyjnie: ' + widelki([od, dok]) + ' netto';
+    var podsumowanie = [NAZWY.material[material], NAZWY.ilosc[ilosc], 'gry: ' + gry, 'film: ' + (film ? film + ' min' : 'bez'),
+      extra.map(function (e) { return EXTRA[e][0]; }).join(', ') || 'bez dodatków', NAZWY.jezyk[jezyk], NAZWY.platforma[platforma], NAZWY.tryb[tryb], NAZWY.klient[klient]];
+
+    wynik.innerHTML = '<h3>' + cena + '</h3>' +
+      '<p class="meta">orientacyjnie, nie jest to oferta</p>' +
+      '<ul class="wynik-pozycje">' + pozycje.map(function (p) { return '<li><span>' + p[0] + '</span> <span class="kw">' + widelki(p[1]) + '</span></li>'; }).join('') + '</ul>' +
+      (osobno.length ? '<p><strong>Wycenimy osobno:</strong> ' + osobno.join(', ') + '.</p>' : '') +
+      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd><dt>Płatność</dt><dd>' + platnosc + '</dd><dt>Zawsze w cenie</dt><dd>dostępność, runda poprawek, sprawdzenie w Moodle, gwarancja 12 miesięcy</dd></dl>' +
+      (uwagi.length ? '<ul class="wynik-uwagi">' + uwagi.map(li).join('') + '</ul>' : '') +
+      '<p class="wynik-zastrz">Dokładną cenę podamy w pisemnej wycenie, po obejrzeniu materiałów.</p>' +
+      '<a class="btn btn-glowny" href="mailto:maciek@pfim.pl?subject=' + encodeURIComponent('Pogotowie e-learningowe: zapytanie o wycenę') +
+      '&body=' + encodeURIComponent('Wybrałem/am w kalkulatorze:\n- ' + podsumowanie.join('\n- ') + '\n\nCena z kalkulatora: ' + widelki([od, dok]) + ' netto\n\nTemat kursu:\nDla kogo:\nMateriały (link albo załącznik):\n') +
+      '">Poproś o dokładną wycenę</a>';
   }
 
-  suwak.addEventListener('input', licz);
-  document.querySelectorAll('#budzet input[type="radio"]').forEach(function (r) { r.addEventListener('change', licz); });
+  form.addEventListener('change', licz);
   licz();
 })();
 
