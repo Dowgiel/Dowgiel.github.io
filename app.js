@@ -150,7 +150,7 @@
     if (platforma === 'wdrozenie') { dodaj(suma, WDROZENIE); pozycje.push(['Wgranie i ustawienie w Twoim Moodle', WDROZENIE]); }
     if (platforma === 'strona') {
       dodaj(suma, STRONA); pozycje.push(['Przygotowanie kursu do działania na Twojej stronie', STRONA]);
-      uwagi.push('Bez platformy kurs działa na Twojej stronie, ale wyniki uczestników nigdzie się nie zapisują. Jeśli musisz rozliczyć, kto ukończył kurs, wybierz platformę.');
+      uwagi.push('Bez platformy kurs działa na Twojej stronie, ale wyniki uczestników nigdzie się nie zapisują. Jeśli musisz rozliczyć, kto ukończył kurs, potrzebujesz Moodle.');
       if (extra.indexOf('test') > -1 || extra.indexOf('certyfikat') > -1) uwagi.push('Test z zaliczeniem i zaświadczenie zadziałają na stronie, ale bez zapisu wyników. Pełną ewidencję daje dopiero platforma.');
     }
     if (platforma === 'brak') osobno.push('przygotowanie platformy Moodle');
