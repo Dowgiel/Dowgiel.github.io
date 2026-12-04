@@ -187,7 +187,7 @@
       '<p class="meta">orientacyjnie, nie jest to oferta</p>' +
       '<ul class="wynik-pozycje">' + pozycje.map(function (p) { return '<li><span>' + p[0] + '</span> <span class="kw">' + widelki(p[1]) + '</span></li>'; }).join('') + '</ul>' +
       (osobno.length ? '<p><strong>Wycenimy osobno:</strong> ' + osobno.join(', ') + '.</p>' : '') +
-      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd><dt>Płatność</dt><dd>' + platnosc + '</dd><dt>Zawsze w cenie</dt><dd>dostępność, runda poprawek, ' + (platforma === 'strona' ? 'sprawdzenie na Twojej stronie' : 'sprawdzenie w Moodle') + ', gwarancja 12 miesięcy</dd></dl>' +
+      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd><dt>Płatność</dt><dd>' + platnosc + '</dd><dt>Zawsze w cenie</dt><dd>dostępność, runda poprawek (zmiany do 5% kursu), ' + (platforma === 'strona' ? 'sprawdzenie na Twojej stronie' : 'sprawdzenie w Moodle') + ', gwarancja 12 miesięcy</dd></dl>' +
       (uwagi.length ? '<ul class="wynik-uwagi">' + uwagi.map(li).join('') + '</ul>' : '') +
       '<p class="wynik-zastrz">Dokładną cenę podamy w pisemnej wycenie, po obejrzeniu materiałów.</p>' +
       '<a class="btn btn-glowny" href="mailto:maciek@pfim.pl?subject=' + encodeURIComponent('Pogotowie e-learningowe: zapytanie o wycenę') +
