@@ -107,11 +107,11 @@
     certyfikat: ['zaświadczenie o ukończeniu', [300, 600]],
     pdf: ['materiały do pobrania', [500, 1000]]
   };
-  var WDROZENIE = [1500, 2000];
+  var WDROZENIE = [1500, 2000], STRONA = [1000, 2000];   // STRONA: kurs na stronie klienta, bez platformy [P]
   var NAZWY = {
     material: { gotowe: 'gotowe materiały', szkic: 'notatki albo szkic', temat: 'tylko temat' },
     ilosc: { malo: 'mało treści', srednio: 'średnio treści', duzo: 'dużo treści', niewiem: 'ilość treści: nie wiem' },
-    platforma: { sam: 'wgram kurs sam', wdrozenie: 'wdrożenie w moim Moodle', brak: 'nie mam platformy', niewiem: 'platforma: nie wiem' },
+    platforma: { sam: 'wgram kurs sam', wdrozenie: 'wdrożenie w moim Moodle', strona: 'kurs na mojej stronie, bez platformy', brak: 'chcę własną platformę Moodle', niewiem: 'platforma: nie wiem' },
     tryb: { spokojnie: 'termin spokojny', '96': 'termin 96 godzin', '24': 'termin 24 godziny' },
     klient: { firma: 'firma', edukacja: 'edukacja / NGO' },
     jezyk: { '1': 'po polsku', '2': 'polski + 1 język', '3': 'więcej języków' }
@@ -146,15 +146,26 @@
     }
     if (jezyk === '3') osobno.push('kolejne wersje językowe');
     if (platforma === 'wdrozenie') { dodaj(suma, WDROZENIE); pozycje.push(['Wgranie i ustawienie w Twoim Moodle', WDROZENIE]); }
+    if (platforma === 'strona') {
+      dodaj(suma, STRONA); pozycje.push(['Przygotowanie kursu do działania na Twojej stronie', STRONA]);
+      uwagi.push('Bez platformy kurs działa na Twojej stronie, ale wyniki uczestników nigdzie się nie zapisują. Jeśli musisz rozliczyć, kto ukończył kurs, wybierz platformę.');
+      if (extra.indexOf('test') > -1 || extra.indexOf('certyfikat') > -1) uwagi.push('Test z zaliczeniem i zaświadczenie zadziałają na stronie, ale bez zapisu wyników. Pełną ewidencję daje dopiero platforma.');
+    }
     if (platforma === 'brak') osobno.push('przygotowanie platformy Moodle');
     if (platforma === 'niewiem') uwagi.push('Platformę dobierzemy w wycenie. Jeśli jej nie masz, przygotowanie Moodle wycenimy osobno.');
     if (ilosc === 'niewiem') uwagi.push('Nie znamy ilości treści, więc widełki są szersze. Zawęzimy je, kiedy zobaczymy materiały.');
     if (ilosc === 'duzo') uwagi.push('Przy dużej ilości treści cenę podamy dokładnie po obejrzeniu materiałów.');
 
+    // Dopłata za pilny termin (decyzja Maćka 04.12): 96 h +30%, 24 h +50%. Kwoty [P].
+    var DOPLATA = { '96': [0.3, '96 godzin, +30%'], '24': [0.5, '24 godziny, +50%'] };
+    if (DOPLATA[tryb]) {
+      var dp = [Math.round(suma[0] * DOPLATA[tryb][0]), Math.round(suma[1] * DOPLATA[tryb][0])];
+      dodaj(suma, dp); pozycje.push(['Dopłata za pilny termin (' + DOPLATA[tryb][1] + ')', dp]);
+    }
     if (klient === 'edukacja') { suma = [suma[0] * RABAT_EDU, suma[1] * RABAT_EDU]; uwagi.push('Cena uwzględnia rabat 15% dla edukacji i organizacji pozarządowych.'); }
     var od = Math.max(10000, Math.floor(suma[0] / 500) * 500), dok = Math.max(od, Math.ceil(suma[1] / 500) * 500);
 
-    // Termin nie zmienia ceny: w krótszym czasie robimy mniej, resztę później.
+    // Termin: pilny tryb ma dopłatę (wyżej); duży kurs w 96 h oddajemy w częściach.
     var termin;
     if (tryb === 'spokojnie') termin = dok <= 15000 ? 'ok. 2 tygodni' : dok <= 30000 ? '3–4 tygodnie' : dok <= 50000 ? '4–6 tygodni' : 'według harmonogramu';
     else if (tryb === '96') {
@@ -176,7 +187,7 @@
       '<p class="meta">orientacyjnie, nie jest to oferta</p>' +
       '<ul class="wynik-pozycje">' + pozycje.map(function (p) { return '<li><span>' + p[0] + '</span> <span class="kw">' + widelki(p[1]) + '</span></li>'; }).join('') + '</ul>' +
       (osobno.length ? '<p><strong>Wycenimy osobno:</strong> ' + osobno.join(', ') + '.</p>' : '') +
-      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd><dt>Płatność</dt><dd>' + platnosc + '</dd><dt>Zawsze w cenie</dt><dd>dostępność, runda poprawek, sprawdzenie w Moodle, gwarancja 12 miesięcy</dd></dl>' +
+      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd><dt>Płatność</dt><dd>' + platnosc + '</dd><dt>Zawsze w cenie</dt><dd>dostępność, runda poprawek, ' + (platforma === 'strona' ? 'sprawdzenie na Twojej stronie' : 'sprawdzenie w Moodle') + ', gwarancja 12 miesięcy</dd></dl>' +
       (uwagi.length ? '<ul class="wynik-uwagi">' + uwagi.map(li).join('') + '</ul>' : '') +
       '<p class="wynik-zastrz">Dokładną cenę podamy w pisemnej wycenie, po obejrzeniu materiałów.</p>' +
       '<a class="btn btn-glowny" href="mailto:maciek@pfim.pl?subject=' + encodeURIComponent('Pogotowie e-learningowe: zapytanie o wycenę') +
