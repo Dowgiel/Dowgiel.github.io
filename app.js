@@ -129,6 +129,8 @@
       jezyk = wyb('jezyk'), platforma = wyb('platforma'), tryb = wyb('tryb'), klient = wyb('klient');
     var extra = [].map.call(form.querySelectorAll('input[name="extra"]:checked'), function (e) { return e.value; });
     var suma = [0, 0], pozycje = [], osobno = [], uwagi = [];
+    var tempTemat = (tryb === '24' && material === 'temat');   // z samego tematu najkrócej 96 h: liczymy jak 96 h
+    if (tempTemat) tryb = '96';
 
     dodaj(suma, PODSTAWA[ilosc]);
     pozycje.push(['Kurs: ekrany z ćwiczeniami, quiz, lektor, ilustracje (' + NAZWY.ilosc[ilosc] + ')', PODSTAWA[ilosc]]);
@@ -157,27 +159,31 @@
     if (ilosc === 'duzo') uwagi.push('Przy dużej ilości treści cenę podamy dokładnie po obejrzeniu materiałów.');
 
     // Dopłata za pilny termin (decyzja Maćka 04.12): 96 h +30%, 24 h +50%. Kwoty [P].
+    var baza = suma.slice();   // bez dopłaty i rabatu: od niej zależy termin i transze
     var DOPLATA = { '96': [0.3, '96 godzin, +30%'], '24': [0.5, '24 godziny, +50%'] };
     if (DOPLATA[tryb]) {
       var dp = [Math.round(suma[0] * DOPLATA[tryb][0]), Math.round(suma[1] * DOPLATA[tryb][0])];
       dodaj(suma, dp); pozycje.push(['Dopłata za pilny termin (' + DOPLATA[tryb][1] + ')', dp]);
     }
+    if (suma[0] < 10000) { suma[1] = Math.max(suma[1], 10000); suma[0] = 10000; }   // minimum 10 tys. przed rabatem
     if (klient === 'edukacja') { suma = [suma[0] * RABAT_EDU, suma[1] * RABAT_EDU]; uwagi.push('Cena uwzględnia rabat 15% dla edukacji i organizacji pozarządowych.'); }
-    var od = Math.max(10000, Math.floor(suma[0] / 500) * 500), dok = Math.max(od, Math.ceil(suma[1] / 500) * 500);
+    var od = Math.floor(suma[0] / 500) * 500, dok = Math.max(od, Math.ceil(suma[1] / 500) * 500);
+    var bdok = Math.ceil(baza[1] / 500) * 500;
+    if (tempTemat) uwagi.push('Z samego tematu nie zdążymy w 24 godziny. Najkrótszy możliwy termin to 96 godzin i dla niego podajemy cenę.');
 
     // Termin: pilny tryb ma dopłatę (wyżej); duży kurs w 96 h oddajemy w częściach.
     var termin;
-    if (tryb === 'spokojnie') termin = dok <= 15000 ? 'ok. 2 tygodni' : dok <= 30000 ? '3–4 tygodnie' : dok <= 50000 ? '4–6 tygodni' : 'według harmonogramu';
+    if (tryb === 'spokojnie') termin = bdok <= 15000 ? 'ok. 2 tygodni' : bdok <= 30000 ? '3–4 tygodnie' : bdok <= 50000 ? '4–6 tygodni' : 'według harmonogramu';
     else if (tryb === '96') {
       termin = '4 dni robocze od startu';
-      if (dok > 20000 || film >= 6 || gry >= 3) uwagi.push('W 96 godzin oddamy najważniejszą część kursu. Resztę dokończymy w zwykłym terminie.');
+      if (bdok > 20000 || film >= 6 || gry >= 3) uwagi.push('W 96 godzin oddamy najważniejszą część kursu. Resztę dokończymy w zwykłym terminie.');
     } else {
       termin = '24 godziny w zarezerwowanym terminie';
       if (material === 'temat') uwagi.push('Z samego tematu nie zdążymy w 24 godziny. Najkrótszy możliwy termin to 96 godzin.');
       else uwagi.push('W 24 godziny zrobimy wersję podstawową: ekrany, quiz i lektor. Gry, filmy i dodatki dokończymy później.');
     }
-    var platnosc = tryb === '24' ? '100% z góry' : dok >= 35000 ? 'w częściach, według harmonogramu' : klient === 'edukacja' ? 'instytucje publiczne: faktura po odbiorze; pozostali: zaliczka 50%' : 'zaliczka 50%, reszta po odbiorze';
-    if (dok > 60000) uwagi.push('To duży projekt. Przygotujemy dla niego harmonogram i indywidualną wycenę.');
+    var platnosc = tryb === '24' ? '100% z góry' : bdok >= 35000 ? 'w częściach, według harmonogramu' : klient === 'edukacja' ? 'instytucje publiczne: faktura po odbiorze; pozostali: zaliczka 50%' : 'zaliczka 50%, reszta po odbiorze';
+    if (bdok > 60000) uwagi.push('To duży projekt. Przygotujemy dla niego harmonogram i indywidualną wycenę.');
 
     var cena = 'Orientacyjnie: ' + widelki([od, dok]) + ' netto';
     var podsumowanie = [NAZWY.material[material], NAZWY.ilosc[ilosc], 'gry: ' + gry, 'film: ' + (film ? film + ' min' : 'bez'),
