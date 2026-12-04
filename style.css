@@ -231,6 +231,13 @@ th, td { text-align: left; vertical-align: top; padding: .9rem 1.2rem; border-bo
 thead th { font: 500 .8rem var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--pieczatka); }
 tbody th { width: 30%; }
 tbody tr:last-child > * { border-bottom: 0; }
+.tabela-poziomy table { min-width: 58rem; }
+.tabela-poziomy thead th { white-space: nowrap; }
+.tabela-poziomy td { font-size: .95rem; }
+.tabela-poziomy th, .tabela-poziomy td { padding: .7rem .9rem; }
+.tabela-poziomy tbody th { width: auto; min-width: 16rem; }
+.tabela-poziomy td.nie { color: var(--szary); }
+.tabela-poziomy:focus-visible { outline: 3px solid var(--pieczatka); outline-offset: 3px; }
 
 /* FAQ */
 .faq details { border: 1.5px solid var(--tusz); border-radius: var(--promien); background: var(--karta); margin-bottom: .8rem; }
