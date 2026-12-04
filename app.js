@@ -230,7 +230,7 @@
     ['Czy kurs zapisuje, kto go ukończył i z jakim wynikiem?', 'Grantodawca zwykle chce raportu z postępów. Bez niego trudno wykazać wskaźnik.', 'Raport postępów'],
     ['Czy cały kurs da się przejść samą klawiaturą, bez myszy?', 'To jeden z podstawowych warunków dostępności. Osoby niewidome i z niepełnosprawnością ruchową nie używają myszy.', 'Klawiatura'],
     ['Czy filmy i nagrania mają napisy albo transkrypcję?', 'Bez napisów kurs jest niedostępny dla osób niesłyszących, a to częsty powód uwag przy odbiorze.', 'Napisy'],
-    ['Czy masz pliki źródłowe i prawa do kursu?', 'Bez nich nie poprawisz kursu po odejściu wykonawcy i nie udzielisz licencji, której wymaga projekt.', 'Pliki i prawa'],
+    ['Czy masz prawa do kursu i wiesz, kto go poprawi?', 'Bez praw nie udzielisz licencji, której wymaga projekt. Bez wykonawcy, który zna kurs, każda poprawka zaczyna się od zera.', 'Prawa i poprawki'],
     ['Czy kurs wygodnie działa na telefonie?', 'Duża część uczestników uczy się na telefonie. Jeśli kurs się na nim rozsypuje, część z nich go porzuci.', 'Telefon']
   ];
   box.innerHTML = P.map(function (p, i) {
