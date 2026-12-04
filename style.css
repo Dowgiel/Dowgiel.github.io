@@ -273,6 +273,19 @@ legend { font-weight: 700; margin-bottom: .6rem; }
 .wynik li { margin-bottom: .45rem; }
 .wynik .btn-glowny { background: var(--zakreslacz); color: var(--tusz); border-color: var(--zakreslacz); box-shadow: 4px 4px 0 var(--papier); margin-top: .8rem; }
 .wynik :focus-visible { outline-color: var(--zakreslacz); }
+.tryby-2 { grid-template-columns: repeat(2, 1fr); }
+.wynik-dane { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; margin: 1rem 0; padding-top: .9rem; border-top: 1px dashed #3a4a6e; }
+.wynik-dane dt { font: 500 .8rem/1.6 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #C9CFDD; }
+.wynik-dane dd { margin: 0; }
+.wynik-uwagi { font-size: .95rem; color: #DDE1EA; }
+.wynik p strong { color: var(--zakreslacz); }
+.spis ul { list-style: none; padding: 0; margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.spis a { display: inline-block; padding: .45rem .8rem; border: 1.5px solid var(--tusz); border-radius: var(--promien); font-weight: 600; text-decoration: none; min-height: 24px; }
+.spis a:hover { background: var(--tusz); color: var(--papier); }
+tr.grupa th { font: 500 .8rem var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--pieczatka); background: var(--papier); padding-top: 1.1rem; }
+td.opcja { font-style: italic; }
+.dalej-lista { margin-top: 1.6rem; max-width: 52rem; }
+.h-kolejny { margin-top: 2.6rem; }
 
 /* formularz */
 .formularz p { margin-bottom: 1rem; }
