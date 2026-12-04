@@ -19,7 +19,7 @@
       dodatki: [['wdrożenie w Twoim Moodle', 1500], ['kolejne 3 minuty filmu', 1200], ['czwarta gra', 1500], ['audyt ekspercki dostępności', 4000], ['piąta gra', 1500], ['kolejne 3 minuty filmu', 1200]] },
     { od: 35000, tytul: 'Kurs premium', termin: '4–6 tygodni',
       lista: ['do 5 rozbudowanych gier, filmy do 6 minut', 'jedna wersja językowa w cenie', 'wdrożenie w Twoim Moodle', '2 rundy poprawek i mała poprawka końcowa'],
-      dodatki: [['audyt ekspercki dostępności', 4000], ['opieka nad kursem przez rok', 4800], ['kolejne 3 minuty filmu', 1200], ['druga wersja językowa', 8000]] },
+      dodatki: [['audyt ekspercki dostępności', 4000], ['opieka nad kursem przez rok', 24000], ['kolejne 3 minuty filmu', 1200], ['druga wersja językowa', 8000]] },
     { od: 55000, tytul: 'Projekt kompleksowy', termin: 'według harmonogramu',
       lista: ['seria kursów albo przejęcie projektu po innym wykonawcy (budujemy od nowa)', 'Moodle od zera albo dopasowany do firmy', 'liczba gier i filmów według projektu', 'harmonogram i płatność w transzach'],
       dodatki: [] }
