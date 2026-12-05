@@ -97,8 +97,9 @@
   var wynik = document.getElementById('wynik');
   if (!form || !wynik) return;
 
-  var PODSTAWA = { malo: [10000, 12000], srednio: [14000, 17000], duzo: [20000, 26000], niewiem: [10000, 20000] };
-  var SKALA = { malo: 1, srednio: 1.5, duzo: 2, niewiem: 1.5 };          // opracowanie treści rośnie z ilością
+  // Od 05.12 (Maciek): podstawa od czasu nauki uczestnika, skalibrowana do realnych kursów i obniżona o ok. 20%.
+  var PODSTAWA = { h1: [10000, 12000], h3: [16000, 26000], h6: [28000, 48000], h10: [48000, 80000], h15: [80000, 120000], niewiem: [16000, 48000] };
+  var SKALA = { h1: 1, h3: 1.5, h6: 2.5, h10: 4, h15: 6, niewiem: 2 };          // opracowanie treści rośnie z ilością
   var MATERIAL = { gotowe: [0, 0], szkic: [1000, 3000], temat: [4000, 6000] };
   var GRA = [1500, 2000], MINUTA = [400, 500], JEZYK = [0.4, 0.4], RABAT_EDU = 0.85;
   var EXTRA = {
@@ -110,7 +111,7 @@
   var WDROZENIE = [1500, 2000], STRONA = [1000, 2000];   // STRONA: kurs na stronie klienta, bez platformy [P]
   var NAZWY = {
     material: { gotowe: 'gotowe materiały', szkic: 'notatki albo szkic', temat: 'tylko temat' },
-    ilosc: { malo: 'mało treści', srednio: 'średnio treści', duzo: 'dużo treści', niewiem: 'ilość treści: nie wiem' },
+    ilosc: { h1: 'do 1 godziny nauki', h3: '1–3 godziny nauki', h6: '3–6 godzin nauki', h10: '6–10 godzin nauki', h15: '10–15 godzin nauki', niewiem: 'czas nauki: nie wiem' },
     platforma: { sam: 'wgram kurs sam', wdrozenie: 'wdrożenie w moim Moodle', strona: 'kurs na mojej stronie, bez platformy', brak: 'chcę własną platformę Moodle', niewiem: 'platforma: nie wiem' },
     tryb: { spokojnie: 'termin spokojny', '96': 'termin 96 godzin', '24': 'termin 24 godziny' },
     klient: { firma: 'firma', edukacja: 'edukacja / NGO' },
@@ -155,8 +156,8 @@
     }
     if (platforma === 'brak') osobno.push('przygotowanie platformy Moodle');
     if (platforma === 'niewiem') uwagi.push('Platformę dobierzemy w wycenie. Jeśli jej nie masz, przygotowanie Moodle wycenimy osobno.');
-    if (ilosc === 'niewiem') uwagi.push('Nie znamy ilości treści, więc widełki są szersze. Zawęzimy je, kiedy zobaczymy materiały.');
-    if (ilosc === 'duzo') uwagi.push('Przy dużej ilości treści cenę podamy dokładnie po obejrzeniu materiałów.');
+    if (ilosc === 'niewiem') uwagi.push('Nie znamy długości kursu, więc widełki są szersze. Zawęzimy je, kiedy zobaczymy materiały.');
+    if (ilosc === 'h10' || ilosc === 'h15') uwagi.push('Przy długim kursie cenę podamy dokładnie po obejrzeniu materiałów.');
 
     // Dopłata za pilny termin (decyzja Maćka 04.12): 96 h +30%, 24 h +50%. Kwoty [P].
     var baza = suma.slice();   // bez dopłaty i rabatu: od niej zależy termin i transze
