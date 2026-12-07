@@ -374,3 +374,4 @@ td.opcja { font-style: italic; }
 .cena-w:empty { display: none; }
 #wlasne { border-left: 3px solid var(--zakreslacz); padding-left: 1rem; }
 #wlasne[hidden] { display: none; }
+#h-elementy ~ h3 { margin-top: 2rem; }
