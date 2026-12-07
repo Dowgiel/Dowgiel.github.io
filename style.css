@@ -375,3 +375,13 @@ td.opcja { font-style: italic; }
 #wlasne { border-left: 3px solid var(--zakreslacz); padding-left: 1rem; }
 #wlasne[hidden] { display: none; }
 #h-elementy ~ h3 { margin-top: 2rem; }
+/* Wersja 3 cennika (07.12) */
+.pk-opcje { display: grid; gap: 1rem; margin-top: 1rem; }
+@media (min-width: 760px) { .pk-opcje { grid-template-columns: 3fr 2fr; } }
+.pk-warianty { display: grid; gap: 1rem; margin: 1.5rem 0 1rem; }
+@media (min-width: 760px) { .pk-warianty { grid-template-columns: repeat(3, 1fr); } }
+.pk-wariant { border: 1.5px solid var(--tusz); border-radius: var(--promien); padding: 1rem 1.2rem; background: var(--papier); }
+.pk-polecany { border-width: 3px; box-shadow: 4px 4px 0 var(--pieczatka); }
+.pk-cena { font: 700 1.6rem var(--mono); margin: .3rem 0 .6rem; }
+.pk-wariant ul { padding-left: 1.1rem; margin: 0; }
+.pk-znacznik { font-size: .75rem; font-weight: 500; background: var(--zakreslacz); padding: .1rem .5rem; border-radius: var(--promien); vertical-align: middle; }

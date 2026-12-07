@@ -291,3 +291,20 @@
     w.innerHTML = html;
   });
 })();
+
+// WERSJA 3 (strona /cennik/prosty/, od 07.12): czas nauki × wariant. Ceny "od" = dolne widełki wersji 2 (gotowe materiały). Kwoty [P].
+(function () {
+  var f = document.getElementById('prosty-kalk');
+  if (!f) return;
+  var CENY = [[10000, 12500, 17000], [16000, 20000, 24500], [28000, 33500, 41000], [48000, 55000, 67000], [80000, 90000, 103500]];
+  function w(n) { return +(f.querySelector('input[name="' + n + '"]:checked') || {}).value; }
+  function licz() {
+    var h = w('pk-czas'), m = w('pk-tryb') * w('pk-klient');
+    for (var i = 0; i < 3; i++) {
+      var v = Math.round(CENY[h][i] * m / 500) * 500;
+      document.getElementById('pk-' + i).textContent = 'od ' + v.toLocaleString('pl-PL', { useGrouping: 'always' }) + ' zł';
+    }
+  }
+  f.addEventListener('change', licz);
+  licz();
+})();
