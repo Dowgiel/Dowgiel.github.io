@@ -21,7 +21,7 @@
       lista: ['do 5 rozbudowanych gier, filmy do 6 minut', 'jedna wersja językowa w cenie', 'wdrożenie w Twoim Moodle', '2 rundy poprawek i mała poprawka końcowa'],
       dodatki: [['audyt ekspercki dostępności', 4000], ['opieka nad kursem przez rok', 24000], ['kolejne 3 minuty filmu', 1200], ['druga wersja językowa', 8000]] },
     { od: 55000, tytul: 'Projekt kompleksowy', termin: 'według harmonogramu',
-      lista: ['seria kursów albo przejęcie projektu po innym wykonawcy (budujemy od nowa)', 'Moodle od zera albo dopasowany do firmy', 'liczba gier i filmów według projektu', 'harmonogram i płatność w transzach'],
+      lista: ['seria kursów albo przejęcie projektu po innym wykonawcy (budujemy od nowa)', 'Moodle od zera albo dopasowany do firmy', 'liczba gier i filmów według projektu', 'harmonogram prac'],
       dodatki: [] }
   ];
   var TRYBY = {
@@ -76,7 +76,7 @@
       '<p class="meta">budżet ' + zl(kwota) + ' · ' + tryb.nazwa + '</p>' +
       '<ul>' + lista.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
       (dodane.length ? '<p><strong>Z reszty budżetu:</strong> ' + dodane.join(', ') + '.</p>' : '') +
-      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd><dt>Płatność</dt><dd>' + platnosc + '</dd><dt>Zawsze w cenie</dt><dd>test w Moodle, raport dostępności, gwarancja 12 miesięcy</dd></dl>' +
+      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd></dd></dl>' +
       (uwagi.length ? '<ul class="wynik-uwagi">' + uwagi.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
       '<a class="btn btn-glowny" href="mailto:maciek@pfim.pl?subject=' +
       encodeURIComponent('Pogotowie e-learningowe: budżet ' + zl(kwota) + ', ' + tryb.nazwa) +
@@ -194,7 +194,7 @@
       '<p class="meta">orientacyjnie, nie jest to oferta</p>' +
       '<ul class="wynik-pozycje">' + pozycje.map(function (p) { return '<li><span>' + p[0] + '</span> <span class="kw">' + widelki(p[1]) + '</span></li>'; }).join('') + '</ul>' +
       (osobno.length ? '<p><strong>Wycenimy osobno:</strong> ' + osobno.join(', ') + '.</p>' : '') +
-      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd><dt>Płatność</dt><dd>' + platnosc + '</dd><dt>Zawsze w cenie</dt><dd>dostępność, runda poprawek (zmiany do 5% kursu), ' + (platforma === 'strona' ? 'sprawdzenie na Twojej stronie' : 'sprawdzenie w Moodle') + ', gwarancja 12 miesięcy</dd></dl>' +
+      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd></dd></dl>' +
       (uwagi.length ? '<ul class="wynik-uwagi">' + uwagi.map(li).join('') + '</ul>' : '') +
       '<p class="wynik-zastrz">Dokładną cenę podamy w pisemnej wycenie, po obejrzeniu materiałów.</p>' +
       '<a class="btn btn-glowny" href="mailto:maciek@pfim.pl?subject=' + encodeURIComponent('Pogotowie e-learningowe: zapytanie o wycenę') +
