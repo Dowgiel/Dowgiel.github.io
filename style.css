@@ -369,3 +369,8 @@ td.opcja { font-style: italic; }
 .wynik-zastrz { font-size: .9rem; color: #C9CFDD; }
 .pojecia dt { font-weight: 700; margin-top: 1rem; }
 .pojecia dd { margin: .2rem 0 0; }
+/* Kalkulator: cena przy wariancie i blok „dobiorę sam” (07.12) */
+.cena-w { font: 600 .85rem var(--mono); white-space: nowrap; margin-left: .4rem; }
+.cena-w:empty { display: none; }
+#wlasne { border-left: 3px solid var(--zakreslacz); padding-left: 1rem; }
+#wlasne[hidden] { display: none; }

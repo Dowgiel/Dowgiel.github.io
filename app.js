@@ -125,10 +125,18 @@
   function dodaj(s, a, k) { k = k || 1; s[0] += a[0] * k; s[1] += a[1] * k; }
   function li(x) { return '<li>' + x + '</li>'; }
 
-  function licz() {
-    var material = wyb('material'), ilosc = wyb('ilosc'), gry = +wyb('gry'), film = +wyb('film'),
-      jezyk = wyb('jezyk'), platforma = wyb('platforma'), tryb = wyb('tryb'), klient = wyb('klient');
-    var extra = [].map.call(form.querySelectorAll('input[name="extra"]:checked'), function (e) { return e.value; });
+  // Od 07.12: warianty zamiast liczenia gier i minut. Laik wybiera prosty / standard / bogaty; „dobiorę sam” odsłania szczegóły.
+  // Skład wariantu rośnie z czasem nauki (gry mniej więcej co godzinę nauki w standardzie). Kwoty [P].
+  var WARIANTY = {
+    prosty:   { nazwa: 'Prosty', gry: {}, film: {}, extra: [] },
+    standard: { nazwa: 'Standard', gry: { h1: 1, h3: 2, h6: 3, h10: 4, h15: 6, niewiem: 2 }, film: {}, extra: ['test', 'certyfikat'] },
+    bogaty:   { nazwa: 'Bogaty', gry: { h1: 2, h3: 3, h6: 5, h10: 8, h15: 10, niewiem: 3 }, film: { h1: 3, h3: 3, h6: 6, h10: 6, h15: 10, niewiem: 3 }, extra: ['test', 'certyfikat', 'scenariusz', 'pdf'] }
+  };
+  var wlasne = document.getElementById('wlasne');
+
+  function wycen(p) {
+    var material = p.material, ilosc = p.ilosc, gry = p.gry, film = p.film, extra = p.extra,
+      jezyk = p.jezyk, platforma = p.platforma, tryb = p.tryb, klient = p.klient;
     var suma = [0, 0], pozycje = [], osobno = [], uwagi = [];
     var tempTemat = (tryb === '24' && material === 'temat');   // z samego tematu najkrócej 96 h: liczymy jak 96 h
     if (tempTemat) tryb = '96';
@@ -142,7 +150,11 @@
     }
     if (gry) { var g = [GRA[0] * gry, GRA[1] * gry]; dodaj(suma, g); pozycje.push(['Gry edukacyjne: ' + gry, g]); }
     if (film) { var f = [MINUTA[0] * film, MINUTA[1] * film]; dodaj(suma, f); pozycje.push(['Film z lektorem i napisami: ' + film + ' min', f]); }
-    extra.forEach(function (e) { dodaj(suma, EXTRA[e][1]); pozycje.push([EXTRA[e][0].charAt(0).toUpperCase() + EXTRA[e][0].slice(1), EXTRA[e][1]]); });
+    extra.forEach(function (e) {
+      var k = (e === 'scenariusz' && p.scenariusze) ? p.scenariusze : 1;
+      var w = [EXTRA[e][1][0] * k, EXTRA[e][1][1] * k];
+      dodaj(suma, w); pozycje.push([(k > 1 ? 'Scenariusze decyzyjne: ' + k : EXTRA[e][0].charAt(0).toUpperCase() + EXTRA[e][0].slice(1)), w]);
+    });
     if (jezyk === '2') {
       var j = [Math.round(suma[0] * JEZYK[0]), Math.round(suma[1] * JEZYK[1])];
       dodaj(suma, j); pozycje.push(['Druga wersja językowa', j]);
@@ -160,7 +172,7 @@
     if (ilosc === 'h10' || ilosc === 'h15') uwagi.push('Przy długim kursie cenę podamy dokładnie po obejrzeniu materiałów.');
 
     // Dopłata za pilny termin (decyzja Maćka 04.12): 96 h +30%, 24 h +50%. Kwoty [P].
-    var baza = suma.slice();   // bez dopłaty i rabatu: od niej zależy termin i transze
+    var baza = suma.slice();   // bez dopłaty i rabatu: od niej zależy termin
     var DOPLATA = { '96': [0.3, '96 godzin, +30%'], '24': [0.5, '24 godziny, +50%'] };
     if (DOPLATA[tryb]) {
       var dp = [Math.round(suma[0] * DOPLATA[tryb][0]), Math.round(suma[1] * DOPLATA[tryb][0])];
@@ -172,7 +184,6 @@
     var bdok = Math.ceil(baza[1] / 500) * 500;
     if (tempTemat) uwagi.push('Z samego tematu nie zdążymy w 24 godziny. Najkrótszy możliwy termin to 96 godzin i dla niego podajemy cenę.');
 
-    // Termin: pilny tryb ma dopłatę (wyżej); duży kurs w 96 h oddajemy w częściach.
     var termin;
     if (tryb === 'spokojnie') termin = bdok <= 15000 ? 'ok. 2 tygodni' : bdok <= 30000 ? '3–4 tygodnie' : bdok <= 50000 ? '4–6 tygodni' : 'według harmonogramu';
     else if (tryb === '96') {
@@ -180,28 +191,49 @@
       if (bdok > 20000 || film >= 6 || gry >= 3) uwagi.push('W 96 godzin oddamy najważniejszą część kursu. Resztę dokończymy w zwykłym terminie.');
     } else {
       termin = '24 godziny w zarezerwowanym terminie';
-      if (material === 'temat') uwagi.push('Z samego tematu nie zdążymy w 24 godziny. Najkrótszy możliwy termin to 96 godzin.');
-      else uwagi.push('W 24 godziny zrobimy wersję podstawową: ekrany, quiz i lektor. Gry, filmy i dodatki dokończymy później.');
+      uwagi.push('W 24 godziny zrobimy wersję podstawową: ekrany, quiz i lektor. Gry, filmy i dodatki dokończymy później.');
     }
-    var platnosc = tryb === '24' ? '100% z góry' : bdok >= 35000 ? 'w częściach, według harmonogramu' : klient === 'edukacja' ? 'instytucje publiczne: faktura po odbiorze; pozostali: zaliczka 50%' : 'zaliczka 50%, reszta po odbiorze';
     if (bdok > 60000) uwagi.push('To duży projekt. Przygotujemy dla niego harmonogram i indywidualną wycenę.');
-
-    var cena = 'Orientacyjnie: ' + widelki([od, dok]) + ' netto';
-    var podsumowanie = [NAZWY.material[material], NAZWY.ilosc[ilosc], 'gry: ' + gry, 'film: ' + (film ? film + ' min' : 'bez'),
-      extra.map(function (e) { return EXTRA[e][0]; }).join(', ') || 'bez dodatków', NAZWY.jezyk[jezyk], NAZWY.platforma[platforma], NAZWY.tryb[tryb], NAZWY.klient[klient]];
-
-    wynik.innerHTML = '<h3>' + cena + '</h3>' +
-      '<p class="meta">orientacyjnie, nie jest to oferta</p>' +
-      '<ul class="wynik-pozycje">' + pozycje.map(function (p) { return '<li><span>' + p[0] + '</span> <span class="kw">' + widelki(p[1]) + '</span></li>'; }).join('') + '</ul>' +
-      (osobno.length ? '<p><strong>Wycenimy osobno:</strong> ' + osobno.join(', ') + '.</p>' : '') +
-      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + termin + '</dd></dd></dl>' +
-      (uwagi.length ? '<ul class="wynik-uwagi">' + uwagi.map(li).join('') + '</ul>' : '') +
-      '<p class="wynik-zastrz">Dokładną cenę podamy w pisemnej wycenie, po obejrzeniu materiałów.</p>' +
-      '<a class="btn btn-glowny" href="mailto:maciek@pfim.pl?subject=' + encodeURIComponent('Pogotowie e-learningowe: zapytanie o wycenę') +
-      '&body=' + encodeURIComponent('Wybrałem/am w kalkulatorze:\n- ' + podsumowanie.join('\n- ') + '\n\nCena z kalkulatora: ' + widelki([od, dok]) + ' netto\n\nTemat kursu:\nDla kogo:\nMateriały (link albo załącznik):\n') +
-      '">Poproś o dokładną wycenę</a>';
+    return { od: od, dok: dok, pozycje: pozycje, osobno: osobno, uwagi: uwagi, termin: termin };
   }
 
+  function parametry(wariant) {
+    var p = { material: wyb('material'), ilosc: wyb('ilosc'), jezyk: wyb('jezyk'), platforma: wyb('platforma'), tryb: wyb('tryb'), klient: wyb('klient') };
+    if (wariant === 'wlasny') {
+      p.gry = +wyb('gry'); p.film = +wyb('film');
+      p.extra = [].map.call(form.querySelectorAll('input[name="extra"]:checked'), function (e) { return e.value; });
+    } else {
+      var w = WARIANTY[wariant];
+      p.gry = w.gry[p.ilosc] || 0; p.film = w.film[p.ilosc] || 0; p.extra = w.extra.slice();
+      p.scenariusze = (p.ilosc === 'h10' || p.ilosc === 'h15') ? 2 : 1;
+    }
+    return p;
+  }
+
+  function licz() {
+    var wariant = wyb('wariant') || 'standard';
+    if (wlasne) wlasne.hidden = wariant !== 'wlasny';
+    // ceny przy każdym wariancie, żeby było widać różnicę bez klikania
+    Object.keys(WARIANTY).forEach(function (k) {
+      var el = document.getElementById('cena-' + k);
+      if (el) { var r = wycen(parametry(k)); el.textContent = widelki([r.od, r.dok]); }
+    });
+    var p = parametry(wariant), r = wycen(p);
+    var nazwaW = wariant === 'wlasny' ? 'własny wybór' : 'wariant ' + WARIANTY[wariant].nazwa.toLowerCase();
+    var podsumowanie = [nazwaW, NAZWY.material[p.material], NAZWY.ilosc[p.ilosc], 'gry: ' + p.gry, 'film: ' + (p.film ? p.film + ' min' : 'bez'),
+      p.extra.map(function (e) { return EXTRA[e][0]; }).join(', ') || 'bez dodatków', NAZWY.jezyk[p.jezyk], NAZWY.platforma[p.platforma], NAZWY.tryb[p.tryb], NAZWY.klient[p.klient]];
+
+    wynik.innerHTML = '<h3>Orientacyjnie: ' + widelki([r.od, r.dok]) + ' netto</h3>' +
+      '<p class="meta">' + nazwaW + ' · orientacyjnie, nie jest to oferta</p>' +
+      '<ul class="wynik-pozycje">' + r.pozycje.map(function (x) { return '<li><span>' + x[0] + '</span> <span class="kw">' + widelki(x[1]) + '</span></li>'; }).join('') + '</ul>' +
+      (r.osobno.length ? '<p><strong>Wycenimy osobno:</strong> ' + r.osobno.join(', ') + '.</p>' : '') +
+      '<dl class="wynik-dane"><dt>Termin</dt><dd>' + r.termin + '</dd></dl>' +
+      (r.uwagi.length ? '<ul class="wynik-uwagi">' + r.uwagi.map(li).join('') + '</ul>' : '') +
+      '<p class="wynik-zastrz">Dokładną cenę podamy w pisemnej wycenie, po obejrzeniu materiałów.</p>' +
+      '<a class="btn btn-glowny" href="mailto:maciek@pfim.pl?subject=' + encodeURIComponent('Pogotowie e-learningowe: zapytanie o wycenę') +
+      '&body=' + encodeURIComponent('Wybrałem/am w kalkulatorze:\n- ' + podsumowanie.join('\n- ') + '\n\nCena z kalkulatora: ' + widelki([r.od, r.dok]) + ' netto\n\nTemat kursu:\nDla kogo:\nMateriały (link albo załącznik):\n') +
+      '">Poproś o dokładną wycenę</a>';
+  }
   form.addEventListener('change', licz);
   licz();
 })();
