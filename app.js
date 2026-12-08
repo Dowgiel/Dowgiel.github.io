@@ -98,10 +98,10 @@
   if (!form || !wynik) return;
 
   // Od 05.12 (Maciek): podstawa od czasu nauki uczestnika, skalibrowana do realnych kursów i obniżona o ok. 20%.
-  var PODSTAWA = { h1: [10000, 12000], h3: [16000, 26000], h6: [28000, 48000], h10: [48000, 80000], h15: [80000, 120000], niewiem: [16000, 48000] };
+  var PODSTAWA = { h1: [12500, 15000], h3: [20000, 32500], h6: [35000, 60000], h10: [60000, 100000], h15: [100000, 150000], niewiem: [20000, 60000] };   // 08.12: +25%
   var SKALA = { h1: 1, h3: 1.5, h6: 2.5, h10: 4, h15: 6, niewiem: 2 };          // opracowanie treści rośnie z ilością
   var MATERIAL = { gotowe: [0, 0], szkic: [1000, 3000], temat: [4000, 6000] };
-  var GRA = [1500, 2000], MINUTA = [400, 500], JEZYK = [0.4, 0.4], RABAT_EDU = 0.85;
+  var GRA = [2000, 2500], MINUTA = [500, 600], JEZYK = [0.4, 0.4], RABAT_EDU = 0.85;
   var EXTRA = {
     scenariusz: ['scenariusz decyzyjny', [1500, 3000]],
     test: ['test końcowy z zaliczeniem', [800, 1500]],
@@ -296,7 +296,7 @@
 (function () {
   var f = document.getElementById('prosty-kalk');
   if (!f) return;
-  var CENY = [[10000, 12500, 17000], [16000, 20000, 24500], [28000, 33500, 41000], [48000, 55000, 67000], [80000, 90000, 103500]];
+  var CENY = [[12500, 15500, 21000], [20000, 25000, 30500], [35000, 42000, 51000], [60000, 69000, 84000], [100000, 112500, 129500]];  // 08.12: +25% (Maciek: podnosimy ceny; cofnięta obniżka −20%)
   function w(n) { return +(f.querySelector('input[name="' + n + '"]:checked') || {}).value; }
   function licz() {
     var h = w('pk-czas'), m = w('pk-tryb');
